@@ -75,7 +75,7 @@ document.querySelectorAll('nav button').forEach(button => {
     ['plan', 'track', 'ref'].forEach(id => $(id).classList.toggle('hidden', id !== button.dataset.tab));
   };
 });
-$('history').innerHTML = historical.slice(0, 10).map((value, i) =>
+$('history').innerHTML = historical.map((value, i) =>
   '<tr><td>' + (i + 1) + '</td><td>' + value + '</td></tr>').join('');
 
 const kcNames = ['31914 Pegasus', '23785 CTEC Orion', '37893 Shadowfax', '37668 Iron Pirates'];
