@@ -1,5 +1,11 @@
 # Version history
 
+## 1.0.1 · December 14, 2026
+
+- Removed promotional copy and tightened the calculator, tracker and reference instructions.
+- Simplified navigation and spacing, kept the projected score visually prominent, and retained horizontal scrolling for the leaderboard on small screens.
+- Added Neil McLeod and USD 232 Robotics attribution, the unofficial resource notice, and the repository link.
+
 ## 1.0.0 · December 14, 2026
 
 - Prepared the standalone public release with `index.html` as the entry point.
