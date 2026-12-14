@@ -1,0 +1,246 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FTC Advancement Lab</title><style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:#f1f5f9;color:#172638}header{background:#142a42;color:white;padding:28px 20px}main,header>div{max-width:1050px;margin:auto}main{padding:20px}h1{margin:0;font-size:30px}h2{font-size:21px}p{line-height:1.5}small,.muted{color:#526478}header small{color:#c1d4e6}section{background:white;border:1px solid #dce4ed;border-radius:14px;padding:20px;margin-bottom:16px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}button,select,input{font:inherit;border:1px solid #b8c7d6;border-radius:8px;padding:10px;background:white;color:inherit;max-width:100%}button{cursor:pointer}button.active,button.primary{background:#176c86;color:white;border-color:#176c86}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e9aa40}label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.hero{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px}.score{font-size:54px;font-weight:750;line-height:1}.bar{display:flex;height:18px;border-radius:6px;background:#e7edf2;overflow:hidden;margin:15px 0}.bar span:nth-child(1){background:#237c99}.bar span:nth-child(2){background:#55a4b9}.bar span:nth-child(3){background:#23547e}.bar span:nth-child(4){background:#ae7831}.breakdown{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.breakdown div{border-top:3px solid #237c99;padding:8px 0}.breakdown div:last-child{border-color:#ae7831}.breakdown strong{display:block;font-size:23px}.scroll{overflow-x:auto}.tracker-actions{display:flex;gap:8px;flex-wrap:wrap}.scroll:focus-visible{outline:3px solid #e9aa40}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #e1e7ef}th{background:#eef3f7}td input{width:85px;padding:7px}td input.name{width:155px}tr.cut td{border-bottom:3px solid #176c86}.warning{color:#924b13}.hidden{display:none}a{color:#176c86}footer{font-size:13px;color:#526478;padding:10px 0 30px}@media(max-width:550px){main{padding:12px}section{padding:15px}.breakdown{grid-template-columns:repeat(2,1fr)}h1{font-size:25px}} </style></head><body><header><div><small>2026–27 BIOBUZZ • SINGLE-DIVISION EVENTS</small><h1>FTC Advancement Lab</h1><p>Plan your path. Track your progress. Understand the points.</p></div></header><main><section><div class="grid"><label>Teams in qualification rankings<input id="n" type="number" min="4" max="64" value="28"></label><label>Advancement slots (assumed)<input id="slots" type="number" min="0" max="64" value="3"></label><label>Playoff alliances (from team count)<input id="alliances" type="number" value="6" readonly></label><label>Planning target (points)<input id="target" type="number" min="0" max="136" value="60"></label></div><p class="muted" id="configNote">Example settings. Enter your event’s ranked team count and published slot allocation. The planning target is a personal goal.</p></section><nav><button class="active" data-tab="plan">Planning calculator</button><button data-tab="track">Tournament tracker</button><button data-tab="ref">Points & benchmarks</button></nav><div id="plan"><section><h2>Explore a scenario</h2><label>Starting scenario<select id="preset"><option value="7" selected>Custom team</option><option value="0">Pegasus • rank 6</option><option value="1">CTEC Orion • rank 7</option><option value="2">Shadowfax • rank 9</option><option value="3">Iron Pirates • rank 15</option><option value="4">Example: finalist + Think</option><option value="5">Example: third + Inspire 2</option><option value="6">Example: no playoffs + Inspire 1</option></select></label><p class="muted">Named presets use the December 14, 2026 KC West league snapshot as a starting point. Every scenario here is hypothetical.</p><div class="grid"><label>Final qualification rank<input id="rank" type="number" min="1" value="6"></label><label>Alliance lead / draft position<select id="draft"></select></label><label>Playoff result<select id="play"><option value="0">No points</option><option value="5">Fourth place (+5)</option><option value="10">Third place (+10)</option><option value="20">Finalist (+20)</option><option value="40">Winner (+40)</option></select></label><label>Judged award<select id="award"></select><small><a href="https://ftc-resources.firstinspires.org/ftc/game/cm-html" target="_blank" rel="noopener noreferrer">Read the official award requirements (Section 6.3)</a></small></label></div></section><section aria-live="polite"><div class="hero"><div><div class="muted">Projected advancement points</div><div class="score" id="total">—</div></div><div><strong id="gap"></strong></div></div><div class="bar" id="bar"></div><div class="breakdown" id="parts"></div><p id="error" class="warning"></p><p class="muted">A target is not a guarantee. Your advancement position depends on all eligible teams' results.</p></section></div><div id="track" class="hidden"><section><h2>Actual tournament results</h2><p>Enter confirmed category points only. Leave unknown cells blank; enter 0 for a confirmed zero. Enter every ranked team, including ineligible teams, for a cutoff estimate. Mark teams ineligible if they already advanced, are outside their home region, or otherwise cannot advance. For a calculated cutoff, enter qualification-ranked teams. If award-only participants could advance, use official standings for the cutoff. Data is saved in this browser when storage is available.</p><div class="tracker-actions"><button id="add" class="primary">Add team</button> <button id="sort">Sort by points</button> <button id="csv">Export CSV</button> <button id="load-kc">Add KC West teams</button> <button id="reset">Reset tracker</button></div><p id="trackStatus" aria-live="polite"></p><p class="muted">Scroll the leaderboard sideways on narrow screens.</p><div class="scroll" tabindex="0" role="region" aria-label="Tournament leaderboard"><table><thead><tr><th>Team</th><th>Qual.</th><th>Alliance</th><th>Playoffs</th><th>Award</th><th>Earned</th><th>Status</th><th>Ineligible to advance</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><p class="muted">Sort uses total, award, playoff, alliance and qualification points. Equal results after those criteria need official match-stat tiebreakers. Partial totals are not final standings.</p></section></div><div id="ref" class="hidden"><section><h2>Where points come from</h2><div class="scroll"><table><tr><th>Category</th><th>Points</th></tr><tr><td>Qualification rank</td><td>2–16, nonlinear; depends on event size</td></tr><tr><td>Alliance lead or draft acceptance</td><td>21 − position; 0 if not selected</td></tr><tr><td>Playoff finish</td><td>40 / 20 / 10 / 5 for first through fourth</td></tr><tr><td>Inspire</td><td>60 / 30 / 15 for first through third</td></tr><tr><td>Other eligible judged awards</td><td>12 / 6 / 3, if awarded</td></tr></table></div><p>Maximum 136 points. One points-eligible judged award per team. Award points are the first tiebreaker. The calculator uses qualification field size as the award check-in count. Confirm actual award availability under A211 and Table 6-1, including discretionary placements.</p><p><a href="https://ftc-resources.firstinspires.org/ftc/game" target="_blank" rel="noopener">Official competition manual, sections 4 and 6</a></p></section><section><h2>Awards and portfolio resources</h2><p><a href="https://ftc-resources.firstinspires.org/ftc/game/cm-html" target="_blank" rel="noopener noreferrer">Read the official award requirements (Section 6.3)</a> — use the manual contents to jump to Section 6.3 for required and encouraged criteria for each award.</p><p><a href="https://ftc-resources.firstinspires.org/ftc/game/cm-html" target="_blank" rel="noopener noreferrer">Judging and portfolio rules (Section 6.2, including A201)</a> — review before preparing your interview and portfolio.</p></section><section><h2>KC West reference</h2><div class="scroll"><table><tr><th>Team</th><th>Current rank</th><th>Matches recorded</th><th>Avg RP</th></tr><tr><td>Pegasus</td><td>6</td><td>18</td><td>4.00</td></tr><tr><td>CTEC Orion</td><td>7</td><td>18</td><td>4.00</td></tr><tr><td>Shadowfax</td><td>9</td><td>24</td><td>3.30</td></tr><tr><td>Iron Pirates</td><td>15</td><td>12</td><td>2.40</td></tr></table></div><p>Snapshot Dec 14, 2026. Iron Pirates has fewer recorded matches. <a href="https://ftc-events.firstinspires.org/2026/region/USMOKS/league/KCW">Official standings</a>.</p><h2>Last season's benchmark</h2><div class="scroll"><table><tr><th>Advancement rank</th><th>Points</th></tr><tbody id="history"></tbody></table></div><p>January 17, 2026 KC West results from the supplied workbook. The prototype records three slots, with 78 points at third place. Sixth place had 58 points and is shown for comparison. This historical snapshot cannot predict another event’s cutoff.</p></section></div><footer>Independent educational tool • not an official FIRST product • v1.0.0 • Manual data entry; no live event feed.</footer></main><script>
+// Section 4.1.1 qualification points by field size and rank.
+const lookup={"2": [16, 9], "3": [16, 11, 8], "4": [16, 12, 9, 7], "5": [16, 12, 10, 9, 7], "6": [16, 13, 11, 9, 8, 6], "7": [16, 13, 11, 10, 9, 8, 6], "8": [16, 13, 12, 11, 9, 8, 7, 6], "9": [16, 14, 12, 11, 10, 9, 8, 7, 5], "10": [16, 14, 12, 11, 10, 9, 9, 8, 7, 5], "11": [16, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5], "12": [16, 14, 13, 12, 11, 10, 9, 9, 8, 7, 6, 5], "13": [16, 14, 13, 12, 11, 11, 10, 9, 8, 8, 7, 6, 5], "14": [16, 14, 13, 12, 11, 11, 10, 9, 9, 8, 8, 7, 6, 5], "15": [16, 14, 13, 12, 12, 11, 10, 10, 9, 9, 8, 7, 7, 6, 5], "16": [16, 15, 13, 13, 12, 11, 11, 10, 9, 9, 8, 8, 7, 6, 6, 4], "17": [16, 15, 14, 13, 12, 11, 11, 10, 10, 9, 9, 8, 8, 7, 6, 5, 4], "18": [16, 15, 14, 13, 12, 12, 11, 11, 10, 9, 9, 8, 8, 7, 7, 6, 5, 4], "19": [16, 15, 14, 13, 12, 12, 11, 11, 10, 10, 9, 9, 8, 8, 7, 7, 6, 5, 4], "20": [16, 15, 14, 13, 12, 12, 11, 11, 10, 10, 9, 9, 9, 8, 8, 7, 7, 6, 5, 4], "21": [16, 15, 14, 13, 13, 12, 11, 11, 11, 10, 10, 9, 9, 8, 8, 8, 7, 6, 6, 5, 4], "22": [16, 15, 14, 13, 13, 12, 12, 11, 11, 10, 10, 9, 9, 9, 8, 8, 7, 7, 6, 6, 5, 4], "23": [16, 15, 14, 13, 13, 12, 12, 11, 11, 10, 10, 10, 9, 9, 9, 8, 8, 7, 7, 6, 6, 5, 4], "24": [16, 15, 14, 13, 13, 12, 12, 11, 11, 11, 10, 10, 9, 9, 9, 8, 8, 8, 7, 7, 6, 6, 5, 4], "25": [16, 15, 14, 14, 13, 12, 12, 12, 11, 11, 10, 10, 10, 9, 9, 9, 8, 8, 7, 7, 7, 6, 5, 5, 4], "26": [16, 15, 14, 14, 13, 13, 12, 12, 11, 11, 11, 10, 10, 9, 9, 9, 8, 8, 8, 7, 7, 6, 6, 5, 5, 4], "27": [16, 15, 14, 14, 13, 13, 12, 12, 11, 11, 11, 10, 10, 10, 9, 9, 9, 8, 8, 8, 7, 7, 6, 6, 5, 5, 4], "28": [16, 15, 14, 14, 13, 13, 12, 12, 11, 11, 11, 10, 10, 10, 9, 9, 9, 9, 8, 8, 8, 7, 7, 6, 6, 5, 5, 4], "29": [16, 15, 14, 14, 13, 13, 12, 12, 12, 11, 11, 11, 10, 10, 10, 9, 9, 9, 8, 8, 8, 7, 7, 7, 6, 6, 5, 5, 4], "30": [16, 15, 14, 14, 13, 13, 12, 12, 12, 11, 11, 11, 10, 10, 10, 9, 9, 9, 9, 8, 8, 8, 7, 7, 7, 6, 6, 5, 5, 4], "31": [16, 15, 15, 14, 13, 13, 13, 12, 12, 11, 11, 11, 11, 10, 10, 10, 9, 9, 9, 8, 8, 8, 8, 7, 7, 6, 6, 6, 5, 4, 4], "32": [16, 15, 15, 14, 13, 13, 13, 12, 12, 12, 11, 11, 11, 10, 10, 10, 9, 9, 9, 9, 8, 8, 8, 7, 7, 7, 6, 6, 6, 5, 4, 4], "33": [16, 15, 15, 14, 14, 13, 13, 12, 12, 12, 11, 11, 11, 10, 10, 10, 10, 9, 9, 9, 9, 8, 8, 8, 7, 7, 7, 6, 6, 5, 5, 4, 4], "34": [16, 15, 15, 14, 14, 13, 13, 12, 12, 12, 11, 11, 11, 11, 10, 10, 10, 9, 9, 9, 9, 8, 8, 8, 8, 7, 7, 7, 6, 6, 5, 5, 4, 4], "35": [16, 15, 15, 14, 14, 13, 13, 12, 12, 12, 11, 11, 11, 11, 10, 10, 10, 10, 9, 9, 9, 9, 8, 8, 8, 8, 7, 7, 7, 6, 6, 5, 5, 4, 4], "36": [16, 15, 15, 14, 14, 13, 13, 13, 12, 12, 12, 11, 11, 11, 11, 10, 10, 10, 9, 9, 9, 9, 8, 8, 8, 8, 7, 7, 7, 6, 6, 6, 5, 5, 4, 4], "37": [16, 15, 15, 14, 14, 13, 13, 13, 12, 12, 12, 11, 11, 11, 11, 10, 10, 10, 10, 9, 9, 9, 9, 8, 8, 8, 8, 7, 7, 7, 6, 6, 6, 5, 5, 4, 4], "38": [16, 15, 15, 14, 14, 13, 13, 13, 12, 12, 12, 11, 11, 11, 11, 10, 10, 10, 10, 9, 9, 9, 9, 9, 8, 8, 8, 8, 7, 7, 7, 6, 6, 6, 5, 5, 4, 4], "39": [16, 16, 15, 14, 14, 13, 13, 13, 12, 12, 12, 12, 11, 11, 11, 11, 10, 10, 10, 10, 9, 9, 9, 9, 8, 8, 8, 8, 7, 7, 7, 7, 6, 6, 6, 5, 5, 4, 3], "40": [16, 16, 15, 14, 14, 13, 13, 13, 12, 12, 12, 12, 11, 11, 11, 11, 10, 10, 10, 10, 9, 9, 9, 9, 9, 8, 8, 8, 8, 7, 7, 7, 7, 6, 6, 6, 5, 5, 4, 3], "41": [16, 16, 15, 14, 14, 13, 13, 13, 12, 12, 12, 12, 11, 11, 11, 11, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 8, 8, 8, 8, 7, 7, 7, 7, 6, 6, 6, 5, 5, 4, 3], "42": [16, 16, 15, 14, 14, 14, 13, 13, 13, 12, 12, 12, 11, 11, 11, 11, 11, 10, 10, 10, 10, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 7, 7, 7, 6, 6, 6, 5, 5, 5, 4, 3], "43": [16, 16, 15, 14, 14, 14, 13, 13, 13, 12, 12, 12, 12, 11, 11, 11, 11, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 8, 8, 8, 8, 7, 7, 7, 7, 6, 6, 6, 5, 5, 5, 4, 3], "44": [16, 16, 15, 14, 14, 14, 13, 13, 13, 12, 12, 12, 12, 11, 11, 11, 11, 11, 10, 10, 10, 10, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 7, 7, 7, 7, 6, 6, 6, 5, 5, 5, 4, 3], "45": [16, 16, 15, 14, 14, 14, 13, 13, 13, 12, 12, 12, 12, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 7, 7, 7, 7, 6, 6, 6, 5, 5, 5, 4, 3], "46": [16, 16, 15, 15, 14, 14, 13, 13, 13, 12, 12, 12, 12, 12, 11, 11, 11, 11, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 7, 7, 7, 7, 7, 6, 6, 6, 5, 5, 4, 4, 3], "47": [16, 16, 15, 15, 14, 14, 13, 13, 13, 13, 12, 12, 12, 12, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 4, 4, 3], "48": [16, 16, 15, 15, 14, 14, 13, 13, 13, 13, 12, 12, 12, 12, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 4, 4, 3], "49": [16, 16, 15, 15, 14, 14, 13, 13, 13, 13, 12, 12, 12, 12, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 4, 4, 3], "50": [16, 16, 15, 15, 14, 14, 14, 13, 13, 13, 12, 12, 12, 12, 12, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 6, 6, 6, 5, 5, 5, 4, 4, 3], "51": [16, 16, 15, 15, 14, 14, 14, 13, 13, 13, 12, 12, 12, 12, 12, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 6, 6, 6, 5, 5, 5, 4, 4, 3], "52": [16, 16, 15, 15, 14, 14, 14, 13, 13, 13, 13, 12, 12, 12, 12, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4, 3], "53": [16, 16, 15, 15, 14, 14, 14, 13, 13, 13, 13, 12, 12, 12, 12, 12, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4, 3], "54": [16, 16, 15, 15, 14, 14, 14, 13, 13, 13, 13, 12, 12, 12, 12, 12, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4, 3], "55": [16, 16, 15, 15, 14, 14, 14, 13, 13, 13, 13, 12, 12, 12, 12, 12, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4, 3], "56": [16, 16, 15, 15, 14, 14, 14, 13, 13, 13, 13, 12, 12, 12, 12, 12, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4, 3], "57": [16, 16, 15, 15, 14, 14, 14, 13, 13, 13, 13, 13, 12, 12, 12, 12, 12, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 6, 6, 6, 6, 6, 5, 5, 5, 4, 4, 3], "58": [16, 16, 15, 15, 14, 14, 14, 14, 13, 13, 13, 13, 12, 12, 12, 12, 12, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 5, 4, 4, 3], "59": [16, 16, 15, 15, 14, 14, 14, 14, 13, 13, 13, 13, 12, 12, 12, 12, 12, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 5, 4, 4, 3], "60": [16, 16, 15, 15, 14, 14, 14, 14, 13, 13, 13, 13, 12, 12, 12, 12, 12, 12, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 5, 4, 4, 3], "61": [16, 16, 15, 15, 15, 14, 14, 14, 13, 13, 13, 13, 12, 12, 12, 12, 12, 12, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4, 4, 3], "62": [16, 16, 15, 15, 15, 14, 14, 14, 13, 13, 13, 13, 13, 12, 12, 12, 12, 12, 11, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 6, 6, 6, 6, 6, 5, 5, 5, 4, 4, 4, 3], "63": [16, 16, 15, 15, 15, 14, 14, 14, 13, 13, 13, 13, 13, 12, 12, 12, 12, 12, 11, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 6, 6, 6, 6, 6, 5, 5, 5, 4, 4, 4, 3], "64": [16, 16, 15, 15, 15, 14, 14, 14, 13, 13, 13, 13, 13, 12, 12, 12, 12, 12, 12, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 9, 9, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 6, 5, 5, 5, 4, 4, 4, 3]};
+const historical=[96, 86, 78, 66, 62, 58, 49, 48, 44, 43, 37, 34, 22, 20, 17, 17, 16, 15, 10, 10, 10, 9, 9, 9, 8, 8, 7, 7, 7, 6, 6, 5, 4];
+const $ = id => document.getElementById(id);
+const num = id => $(id).valueAsNumber;
+const choice = id => Number($(id).value);
+const int = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
+const awards = [
+  [0, 'None / no eligible award'],
+  [60, 'Inspire • first (+60)'], [30, 'Inspire • second (+30)'], [15, 'Inspire • third (+15)'],
+  [12, 'Other eligible award • first (+12)'], [6, 'Other eligible award • second (+6)'],
+  [3, 'Other eligible award • third (+3)']
+];
+const playoffs = [[0, 'No points'], [5, 'Fourth place (+5)'], [10, 'Third place (+10)'],
+  [20, 'Finalist (+20)'], [40, 'Winner (+40)']];
+const presets = [[6,3,20,12], [7,3,10,30], [9,4,10,12], [15,0,0,0],
+  [8,3,20,12], [8,3,10,30], [15,0,0,60], [1,0,0,0]];
+const allianceCount = n => !int(n, 4, 64) ? 0 : n <= 10 ? 2 : n <= 20 ? 4 : n <= 40 ? 6 : 8;
+const awardAvailable = (points, n) =>
+  (points !== 30 || n >= 11) && (![15, 6].includes(points) || n >= 21) && (points !== 3 || n >= 41);
+const playoffAvailable = (points, count) => count >= 4 || ![5, 10].includes(points);
+function options(id, items, selected) {
+  $(id).replaceChildren(...items.map(([value, label]) => new Option(label, value)));
+  $(id).value = String(items.some(([value]) => value === selected) ? selected : 0);
+}
+function updateOptions() {
+  const n = num('n');
+  const count = allianceCount(n);
+  $('alliances').value = count || '';
+  $('rank').max = n || 64;
+  $('slots').max = n || 64;
+  options('draft', [[0, 'Not selected'], ...Array.from({length: count}, (_, i) =>
+    [i + 1, 'Position ' + (i + 1) + ' (+' + (20 - i) + ')'])], choice('draft'));
+  options('play', playoffs.filter(([points]) => playoffAvailable(points, count)), choice('play'));
+  options('award', awards.filter(([points]) => awardAvailable(points, n)), choice('award'));
+  if (!choice('draft')) $('play').value = '0';
+  $('play').disabled = !choice('draft');
+}
+function calc() {
+  const n = num('n'), rank = num('rank'), target = num('target'), draft = choice('draft');
+  let error = '';
+  if (!allianceCount(n)) error = 'Enter a qualification field size from 4 to 64.';
+  else if (!int(rank, 1, n)) error = 'Enter a final rank within the event size.';
+  const points = error ? [0, 0, 0, 0] :
+    [lookup[n][rank - 1], draft ? 21 - draft : 0, choice('play'), choice('award')];
+  const total = points.reduce((sum, value) => sum + value, 0);
+  $('error').textContent = error;
+  $('total').textContent = error ? '—' : total;
+  $('gap').textContent = error ? '' : !int(target, 0, 136) ? 'Enter a target from 0 to 136.' :
+    total === target ? 'At your planning target' : total > target ?
+      (total - target) + ' points above target' : (target - total) + ' points to target';
+  $('bar').innerHTML = points.map(value => '<span style="width:' + value / 136 * 100 + '%"></span>').join('');
+  $('parts').innerHTML = ['Qualification', 'Alliance', 'Playoffs', 'Award'].map((label, i) =>
+    '<div>' + label + '<strong>' + (error ? '—' : points[i]) + '</strong></div>').join('');
+}
+function preset() {
+  const [rank, draft, play, award] = presets[choice('preset')];
+  $('rank').value = Math.min(rank, num('n') || rank);
+  updateOptions();
+  $('draft').value = String(draft <= allianceCount(num('n')) ? draft : 0);
+  $('play').value = String(choice('draft') && playoffAvailable(play, allianceCount(num('n'))) ? play : 0);
+  $('award').value = String(awardAvailable(award, num('n')) ? award : 0);
+  updateOptions();
+  calc();
+}
+document.querySelectorAll('nav button').forEach(button => {
+  button.setAttribute('aria-pressed', String(button.classList.contains('active')));
+  button.onclick = () => {
+    document.querySelectorAll('nav button').forEach(other => {
+      other.classList.toggle('active', other === button);
+      other.setAttribute('aria-pressed', String(other === button));
+    });
+    ['plan', 'track', 'ref'].forEach(id => $(id).classList.toggle('hidden', id !== button.dataset.tab));
+  };
+});
+$('history').innerHTML = historical.slice(0, 10).map((value, i) =>
+  '<tr><td>' + (i + 1) + '</td><td>' + value + '</td></tr>').join('');
+
+const kcNames = ['31914 Pegasus', '23785 CTEC Orion', '37893 Shadowfax', '37668 Iron Pirates'];
+const row = (name = '') => ({name, p: ['', '', '', ''], skip: false});
+const storageKey = 'ftc-lab-v1';
+const settingsKey = 'ftc-lab-settings';
+let teams = [];
+let storageAvailable = true;
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey));
+  if (Array.isArray(saved)) {
+    teams = saved.filter(team => typeof team?.name === 'string' && Array.isArray(team.p) &&
+      team.p.length === 4 && team.p.every(value => typeof value === 'string'))
+      .map(team => ({name: team.name, p: team.p, skip: Boolean(team.skip)}));
+  }
+  const settings = JSON.parse(localStorage.getItem(settingsKey));
+  if (settings) {
+    ['n', 'slots', 'target'].forEach(id => {
+      if (typeof settings[id] === 'string') $(id).value = settings[id];
+    });
+  }
+} catch (error) {
+  if (!(error instanceof SyntaxError)) storageAvailable = false;
+}
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(teams));
+    localStorage.setItem(settingsKey, JSON.stringify({n: $('n').value, slots: $('slots').value, target: $('target').value}));
+    storageAvailable = true;
+  } catch {
+    storageAvailable = false;
+  }
+}
+const earned = team => team.p.reduce((sum, value) => sum + (Number(value) || 0), 0);
+const complete = team => team.p.every(value => value !== '');
+function valid(value, i) {
+  if (value === '') return true;
+  const points = Number(value), n = num('n'), count = allianceCount(n);
+  if (i === 0) return points === 0 || (lookup[n] || []).includes(points);
+  if (i === 1) return points === 0 || (count > 0 && int(points, 21 - count, 20));
+  if (i === 2) return playoffs.some(([v]) => v === points) && playoffAvailable(points, count);
+  // Award availability depends on total check-ins, which may include unranked teams.
+  return awards.some(([v]) => v === points);
+}
+function rowValid(team) {
+  return team.p.every(valid) && !(team.p[1] === '0' && Number(team.p[2]) > 0) &&
+    !(team.p[0] === '0' && (Number(team.p[1]) > 0 || Number(team.p[2]) > 0));
+}
+const ready = team => team.name.trim() && complete(team) && rowValid(team);
+function compare(a, b) {
+  return earned(b) - earned(a) || Number(b.p[3]) - Number(a.p[3]) ||
+    Number(b.p[2]) - Number(a.p[2]) || Number(b.p[1]) - Number(a.p[1]) || Number(b.p[0]) - Number(a.p[0]);
+}
+function status() {
+  const eligible = teams.filter(team => !team.skip);
+  const ordered = eligible.filter(ready).sort(compare);
+  const positions = num('slots'), n = num('n');
+  const names = new Set(teams.map(team => team.name.trim().toLowerCase()));
+  const fullField = allianceCount(n) && teams.length === n && names.size === n &&
+    teams.every(team => team.name.trim() && Number(team.p[0]) > 0 && (team.skip || ready(team)));
+  let message = ordered.length + ' of ' + eligible.length + ' entered eligible teams have complete valid results. ';
+  if (!int(positions, 0, n)) message += 'Enter the published slot count (0 through the number of ranked teams).';
+  else if (positions === 0) message += 'No advancement slots entered.';
+  else if (!fullField) message += 'Cutoff pending a complete ranked field with unique team names and eligible results.';
+  else if (ordered.length < positions) message += 'Fewer eligible teams than slots.';
+  else {
+    const cut = ordered[positions - 1], next = ordered[positions];
+    message += next && compare(cut, next) === 0 ? 'Cutoff tie requires official match-stat tiebreakers.' :
+      'Calculated cutoff: ' + earned(cut) + ' points. Confirm official standings.';
+  }
+  $('trackStatus').textContent = message + (storageAvailable ? '' : ' Browser storage unavailable. Export CSV before leaving.');
+}
+function render() {
+  const body = $('rows');
+  body.replaceChildren();
+  teams.forEach((team, i) => {
+    const tr = body.insertRow();
+    const name = document.createElement('input');
+    name.className = 'name';
+    name.value = team.name;
+    name.setAttribute('aria-label', 'Team name or number');
+    name.oninput = () => { team.name = name.value; save(); status(); };
+    tr.insertCell().append(name);
+    const inputs = team.p.map((value, j) => {
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = 0;
+      input.value = value;
+      input.setAttribute('aria-label', ['Qualification points', 'Alliance points', 'Playoff points', 'Award points'][j]);
+      tr.insertCell().append(input);
+      return input;
+    });
+    const total = tr.insertCell(), state = tr.insertCell();
+    function update() {
+      const validRow = rowValid(team);
+      total.textContent = !validRow || team.p.every(value => value === '') ? '—' : earned(team);
+      state.textContent = !validRow ? 'Invalid' : complete(team) ? 'Complete' : 'Partial';
+      state.classList.toggle('warning', !validRow);
+      inputs.forEach((input, j) => input.setAttribute('aria-invalid', String(!valid(team.p[j], j))));
+    }
+    inputs.forEach((input, j) => {
+      input.oninput = () => { team.p[j] = input.value; save(); update(); status(); };
+    });
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.checked = team.skip;
+    check.setAttribute('aria-label', 'Ineligible to advance');
+    check.onchange = () => { team.skip = check.checked; save(); status(); };
+    tr.insertCell().append(check);
+    const remove = document.createElement('button');
+    remove.textContent = 'Remove';
+    remove.onclick = () => { teams.splice(i, 1); save(); render(); };
+    tr.insertCell().append(remove);
+    update();
+  });
+  status();
+}
+$('add').onclick = () => {
+  teams.push(row());
+  save();
+  render();
+  $('rows').lastElementChild.querySelector('input').focus();
+};
+$('load-kc').onclick = () => {
+  teams.push(...kcNames.filter(name => !teams.some(team => team.name.trim() === name)).map(row));
+  save();
+  render();
+};
+$('sort').onclick = () => {
+  teams.sort((a, b) => Number(a.skip) - Number(b.skip) ||
+    Number(Boolean(ready(b))) - Number(Boolean(ready(a))) || compare(a, b));
+  save();
+  render();
+};
+$('reset').onclick = () => {
+  if (confirm('Clear entered tournament results?')) {
+    teams = [];
+    save();
+    render();
+  }
+};
+$('csv').onclick = () => {
+  const quote = value => '"' + String(value).replaceAll('"', '""') + '"';
+  const safeName = name => /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(name) ? "'" + name : name;
+  const records = [['Team', 'Qualification', 'Alliance', 'Playoff', 'Award', 'Earned', 'Complete', 'Ineligible to advance'],
+    ...teams.map(team => [safeName(team.name), ...team.p,
+      rowValid(team) && team.p.some(value => value !== '') ? earned(team) : '', Boolean(ready(team)), team.skip])];
+  const url = URL.createObjectURL(new Blob([records.map(record => record.map(quote).join(',')).join('\r\n')],
+    {type: 'text/csv;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'ftc-advancement-results.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+$('preset').onchange = preset;
+['rank', 'draft', 'play', 'award', 'n', 'slots', 'target'].forEach(id => {
+  $(id).addEventListener('input', () => {
+    if (id === 'n' || id === 'draft') updateOptions();
+    if (id === 'n' || id === 'slots' || id === 'target') save();
+    calc();
+    if (id === 'n') render(); else status();
+  });
+});
+preset();
+render();
+</script></body></html>
