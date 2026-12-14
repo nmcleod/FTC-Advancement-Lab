@@ -1,5 +1,12 @@
 # Version history
 
+## 1.0.2 · December 14, 2026
+
+- Added the eight confirmed 2026–27 BIOBUZZ Missouri/Kansas League Tournament allocations, totaling 48 championship slots.
+- Added league presets that populate advancement slots and retained a manual setup option. Selecting a preset leaves the user’s planning target alone.
+- Documented KC West’s confirmed six slots, historical sixth-place result of 58 points, and suggested 60-point planning target.
+- Added browser regression coverage for all league presets, the total, saved settings, and return to manual configuration.
+
 ## 1.0.1 · December 14, 2026
 
 - Removed promotional copy and tightened the calculator, tracker and reference instructions.

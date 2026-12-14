@@ -2,6 +2,19 @@
 
 Release 1.0.0 · December 14, 2026
 
+## Release 1.0.2 · December 14, 2026
+
+The eight league allocations were transcribed from the FIRST in Missouri 2026–27 BIOBUZZ League Tournament advancement announcement supplied for this release. A direct public link to that announcement could not be verified. The [FIRST in Missouri season overview](https://www.firstinmissouri.org/ftc-season-overview) corroborates the total of 48 teams across eight leagues. The [FTC Events advancement page](https://ftc-events.firstinspires.org/2026/USMOKSCMP/advancement) still displayed “Advancement not yet finalized” for the individual tournaments when checked.
+
+| Check | Result |
+| --- | --- |
+| Eight presets and reference table | Passed: KC East 6, KC West 6, KC Metro 7, SW 5, SE 4, STL North 6, STL Mid 7, STL South 7. The preset values and displayed table sum to 48. |
+| KC West recommendation | Passed: KC West alone shows 60 points as the suggested planning target and 58 points as the historical sixth-place result beside the preset. No preset writes a planning target. |
+| Manual mode and storage | Passed: selecting a league populates a read-only slot count. Returning to manual mode restores the saved manual count. The selected league and user-entered target survive a reload. |
+| Existing regressions | All 2,079 qualification equation comparisons and seven existing Chrome groups passed locally. The browser groups cover the calculator, tracker, leaderboard, storage, CSV, official link URLs, and viewport checks at 1280 × 800 and 390 × 844. |
+
+Run `node tests/browser.cjs` from the project root using Node.js 22 or later and Chrome. Set `CHROME_PATH` if Chrome is installed at a different path. To test Pages, pass the public app URL as the first argument.
+
 ## Rules and scoring
 
 Reviewed the BIOBUZZ Competition Manual TU13, dated December 10, 2026. Section 4 is V1 and Section 6 is TU06. [Official season materials](https://ftc-resources.firstinspires.org/ftc/game)
