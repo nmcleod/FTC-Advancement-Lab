@@ -11,7 +11,7 @@ The eight league allocations were transcribed from the FIRST in Missouri 2026–
 | Eight presets and reference table | Passed: KC East 6, KC West 6, KC Metro 7, SW 5, SE 4, STL North 6, STL Mid 7, STL South 7. The preset values and displayed table sum to 48. |
 | KC West recommendation | Passed: KC West alone shows 60 points as the suggested planning target and 58 points as the historical sixth-place result beside the preset. No preset writes a planning target. |
 | Manual mode and storage | Passed: selecting a league populates a read-only slot count. Returning to manual mode restores the saved manual count. The selected league and user-entered target survive a reload. |
-| Existing regressions | All 2,079 qualification equation comparisons and seven existing Chrome groups passed locally. The browser groups cover the calculator, tracker, leaderboard, storage, CSV, official link URLs, and viewport checks at 1280 × 800 and 390 × 844. |
+| Existing regressions | All 2,079 qualification equation comparisons and seven existing Chrome groups passed locally. All eight browser groups, including the new league allocation group, also passed on the public GitHub Pages deployment. The served HTML matched the release and all four resource destinations returned HTTP 200. The browser groups cover the calculator, tracker, leaderboard, storage, CSV, official link URLs, and viewport checks at 1280 × 800 and 390 × 844. |
 
 Run `node tests/browser.cjs` from the project root using Node.js 22 or later and Chrome. Set `CHROME_PATH` if Chrome is installed at a different path. To test Pages, pass the public app URL as the first argument.
 
