@@ -15,7 +15,7 @@ Reviewed the BIOBUZZ Competition Manual TU13, dated December 10, 2026. Section 4
 
 ## Browser checks
 
-Local HTTP, Chrome headless with desktop and mobile viewport emulation. All seven groups passed.
+All seven groups passed in Chrome headless with desktop and mobile viewport emulation, both on local HTTP and on the public HTTPS GitHub Pages site. The public page and all three official destinations returned HTTP 200.
 
 | Test group | Result |
 | --- | --- |
@@ -26,6 +26,8 @@ Local HTTP, Chrome headless with desktop and mobile viewport emulation. All seve
 | Local storage | Confirmed settings, rows and eligibility persist through reload |
 | Mobile and references | At 390 × 844, all three screens fit the viewport and the leaderboard scrolls within its container. All three distinct official link destinations were separately opened and resolved to the season materials, TU13 HTML manual and KC West standings. |
 | Tracker controls | Confirmed add, remove, repeat sample loading without duplicates, and confirmed reset |
+
+[Public deployment](https://nmcleod.github.io/FTC-Advancement-Lab/) · [GitHub Pages build for the verified application](https://github.com/nmcleod/FTC-Advancement-Lab/actions/runs/49373056799)
 
 ## Limits
 
