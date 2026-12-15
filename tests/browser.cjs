@@ -76,7 +76,7 @@ const server = http.createServer((req,res) => {
     await check('desktop, default and max score', async()=>{
       assert.equal(await evaluate("el('total').textContent"),'16');
       assert.equal(await evaluate("set('draft',1);set('play',40);set('award',60);el('total').textContent"),'136');
-      assert(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth && document.querySelector('footer').textContent.includes('v1.1.0')"));
+      assert(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth && document.querySelector('footer').textContent.includes('v1.1.1')"));
     });
     await check('all bracket boundaries, draft, playoff and award dropdowns',async()=>{
       for(const [n,a] of [[4,2],[10,2],[11,4],[20,4],[21,6],[40,6],[41,8],[64,8]]){

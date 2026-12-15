@@ -1,5 +1,9 @@
 # Version history
 
+## 1.1.1 · December 15, 2026
+
+- Start tracking from a pasted rankings table or a list of team numbers. Follow the suggested next step and enter awards by team number.
+
 ## 1.1.0 · December 15, 2026
 
 - Replaced manual advancement-point rows with named tournament rosters, CSV import, provisional and final qualification rankings, alliance selection, progressive playoff finishes and named judged awards.

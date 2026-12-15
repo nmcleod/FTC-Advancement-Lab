@@ -2,11 +2,11 @@
 
 A standalone planning calculator and tournament tracker for the 2026–27 FIRST Tech Challenge BIOBUZZ season. Developed by Neil McLeod for the USD 232 Robotics program and shared with the FTC community.
 
-**v1.1.0** · [Open FTC Advancement Lab](https://nmcleod.github.io/FTC-Advancement-Lab/) See [rule audit, event replay and limitations](VALIDATION.md) and [version history](CHANGELOG.md).
+**v1.1.1** · [Open FTC Advancement Lab](https://nmcleod.github.io/FTC-Advancement-Lab/) See [rule audit, event replay and limitations](VALIDATION.md) and [version history](CHANGELOG.md).
 
 Open `index.html` in a modern browser or run `python3 -m http.server 3000 --bind 127.0.0.1` from this directory and visit `http://127.0.0.1:3000/#track`. Use the same origin and browser profile throughout the event. There is no build, account, API, backend or database.
 
-## Quick start in the review version
+## Tracker quick start
 
 1. Choose a league or set the number of slots. Paste the FTC Events rankings table with **Rank** and **Team** as its first two tab-separated columns, including the header. Or paste team numbers separated by spaces and select their order. Use the full field.
 2. Tap **Start tracking**. Recognized rankings start as provisional unless you choose **Final rankings**. A blank event name is filled in automatically.
