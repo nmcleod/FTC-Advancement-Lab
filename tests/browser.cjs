@@ -440,6 +440,50 @@ const server = http.createServer((req,res) => {
       assert.equal(await evaluate("document.querySelector('#rows .cut b').textContent"),'20181');
       await screenshot('kc-west');
     });
+    await check('guided setup, ranking paste and award announcements on mobile',async()=>{
+      await evaluate("click('newEvent');change('#region','');set('places',2)");
+      const table='Rank\tTeam\tRS\n2\t2222 Blue\t3.5\n1\t1111 Red\t4.0\n3\t3333 Gold\t3.0\n4\t4444 Green\t2.0';
+      await evaluate(`set('bulk',${JSON.stringify(table)})`);
+      assert.equal(await evaluate("el('rankMode').value"),'live');
+      await screenshot('start');
+      await evaluate("click('apply')");
+      assert.equal(await evaluate("el('rows').rows[0].cells[1].textContent"),'1111 Red');
+      assert.equal(await evaluate("el('rows').rows[0].cells[2].textContent"),'~16');
+      const next=async id=>{
+        assert(await evaluate("el('next').offsetWidth>0"));
+        await evaluate("click('next')");
+        assert(await evaluate(`!!el('${id}')`));
+      };
+      await next('order');
+      await evaluate(`set('order',${JSON.stringify(table)});click('updateRanks');click('ranked')`);
+      await next('selected');
+      for(const [i,first,second] of [[0,1111,3333],[1,2222,4444]]){
+        await pair(i,'captain',first);
+        await pair(i,'partner',second);
+      }
+      await evaluate("click('selected')");
+      await next('closePanel');
+      await pair(0,'finish',1);
+      await pair(1,'finish',2);
+      await evaluate("click('closePanel')");
+      await next('announcement');
+      await evaluate("set('recipient','9999');click('record')");
+      await feedback(/Choose the award/);
+      await evaluate("set('announcement','Inspire 1');click('record')");
+      await feedback(/team number/);
+      await evaluate("set('recipient','4444');click('record')");
+      assert.equal(await evaluate("el('rows').rows[0].cells[5].textContent"),'60');
+      await screenshot('announce');
+      await evaluate("set('announcement','Think 1');set('recipient','4444');click('record')");
+      await feedback(/already has/);
+      await evaluate("el('placements').open=true");
+      await prize('Inspire 1','');
+      await evaluate("set('announcement','Think 1');set('recipient','2222');click('record');click('judged')");
+      assert(await evaluate("el('next').hidden && el('trackStatus').textContent.includes('Final points')"));
+      await evaluate("click('newEvent');change('#region','');set('places',2);set('bulk','1000 2000 3000 4000');set('rankMode','final');click('apply')");
+      assert.equal(await evaluate("el('rows').rows[0].cells[2].textContent"),'16');
+      await next('selected');
+    });
     if(process.env.CAPTURES) {
       const result=await call('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/preview.html'});
       assert(!result.errorText,result.errorText);

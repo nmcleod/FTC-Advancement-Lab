@@ -6,9 +6,17 @@ A standalone planning calculator and tournament tracker for the 2026–27 FIRST 
 
 Open `index.html` in a modern browser or run `python3 -m http.server 3000 --bind 127.0.0.1` from this directory and visit `http://127.0.0.1:3000/#track`. Use the same origin and browser profile throughout the event. There is no build, account, API, backend or database.
 
+## Quick start in the review version
+
+1. Choose a league or set the number of slots. Paste the FTC Events rankings table with **Rank** and **Team** as its first two tab-separated columns, including the header. Or paste team numbers separated by spaces and select their order. Use the full field.
+2. Tap **Start tracking**. Recognized rankings start as provisional unless you choose **Final rankings**. A blank event name is filled in automatically.
+3. Follow the suggested next step or use any stage button. In Awards, choose the award and place, enter the team number and tap **Add**. Use **View or correct awards** for edits and exclusions.
+
+[Phone setup](tests/screenshots/start.png) · [Award entry](tests/screenshots/announce.png)
+
 ## Track a tournament
 
-1. **Roster** — Choose New event for each tournament. Give it a distinct name, select a Missouri/Kansas league or enter manual slots, and paste or import 4–64 qualification-ranked teams. The initial settings come from the calculator. A saved tournament keeps its own settings. Use one team per line, with an optional name. For a quick import, copy the FTC Events roster table with its Number and Name headers and paste the tab-separated text. The tracker drops the location columns. Check the list against actual qualification participants. A two-column CSV header is optional. Quote names containing commas and double any embedded quotes.
+1. **Roster** — Choose New event for each tournament. Optionally name it under **Name, CSV & check-ins**, select a Missouri/Kansas league or enter manual slots, and paste or import 4–64 qualification-ranked teams. The initial settings come from the calculator. A saved tournament keeps its own settings. Use one team per line, with an optional name. For a quick import, copy the FTC Events roster table with its Number and Name headers and paste the tab-separated text. The tracker drops the location columns. Check the list against actual qualification participants. A two-column CSV header is optional. Quote names containing commas and double any embedded quotes.
 
    ```csv
    Team Number,Name
@@ -18,7 +26,7 @@ Open `index.html` in a modern browser or run `python3 -m http.server 3000 --bind
    41004,Vector
    ```
 
-2. **Qualifications** — Star your teams and flag advancement exclusions based on official information. Enter individual ranks or paste a list of team numbers from first to last. Applying a list replaces the entire ranking, so omitted teams become pending. Finalize when all ranks are known. Editing ranks reopens them. At a league tournament use the official tournament ranks, which include league results. Exclude out-of-region teams, teams beyond their first three entry events and those already advanced as appropriate. Confirm exceptions with officials.
+2. **Qualifications** — Star your teams and flag advancement exclusions based on official information. Enter individual ranks or paste a rankings table with headers or a list of team numbers from first to last. Applying a list replaces the entire ranking, so omitted teams become pending. Finalize when all ranks are known. Editing ranks reopens them. At a league tournament use the official tournament ranks, which include league results. Exclude out-of-region teams, teams beyond their first three entry events and those already advanced as appropriate. Confirm exceptions with officials.
    - For remaining ties, expand **Optional match tiebreakers** in Qualifications. Enter one line per team, such as `31914,58.38,13.06` for team number, average match points and average AUTO. Append the two best match scores in descending order if known. Exclude foul points. Replace saves the entire list. Omitted teams lose their statistics. Leave uncertain or rounded ties for officials.
 3. **Alliances** — Record the captain and accepted partner for each numbered alliance. Finalizing confirms zero selection and playoff points for unselected teams. Use the final lead after promotions. Select Vacant only for an officially unfilled spot. Leave unknown picks Pending. Clear a finish before correcting its members.
 4. **Playoffs** — Record each finishing position when known. Both teams receive the points. Lower eliminations share the 5–6 and 7–8 groups when available. Select Pending to clear a result.

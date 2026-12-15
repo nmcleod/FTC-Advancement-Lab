@@ -134,15 +134,29 @@ textarea { width:100%; font:1rem/1.5 system-ui; border:1px solid #8798a6; border
   #track .belt:has(> #trackStatus) { gap:2px }
   #track #trackStatus { font-size:.92rem }
 }
+#track.starting :is(#stages,#csv,#board ~ p,#trackStatus, #trackStatus + details),
+#track.starting .belt:has(#trackStatus) + p,
+#track.starting #events:has(option:only-child), #track.starting #newEvent { display:none }
+#editor details { margin:10px 0 }
+#editor summary { padding:8px 0; font-weight:600 }
+#editor .quick { display:grid; grid-template-columns:2fr 1fr; gap:10px; margin-block:10px }
+#editor .quick label { min-width:0 }
+#editor .quick .full { grid-column:1/-1 }
+#editor .quick input { min-width:0 }
+#next, #editor > button { margin-bottom:6px }
+#editor .quick button { align-self:end }
+#editor .check { flex-direction:row; gap:8px; align-items:center; margin:8px 0 }
+#editor .check input { flex-shrink:0 }
 </style></head><body><header><div><h1>FTC Advancement Lab</h1><small>2026–27 BIOBUZZ · Single-division events</small></div></header><main><section aria-labelledby="event-settings"><h2 id="event-settings">Event settings</h2><label class="scenario">League preset (2026–27 Missouri/Kansas)<select id="league"><option value="">Manual event settings</option></select></label><div class="grid"><label>Qualification-ranked teams<input id="n" type="number" min="4" max="64" value="28"></label><label>Advancement slots<input id="slots" aria-describedby="configNote" type="number" min="0" max="64" value="3"></label><label>Playoff alliances<input id="alliances" type="number" value="6" readonly></label><label>Planning target (optional)<input id="target" type="number" min="0" max="136"></label></div><p class="muted" id="configNote">Enter your event’s team count and published slots. The alliance count updates automatically.</p></section><nav><button class="active" data-tab="plan">Calculator</button><button data-tab="track">Tracker</button><button data-tab="ref">Points & benchmarks</button></nav><div id="plan"><section><h2>Scenario</h2><label class="scenario">Starting scenario<select id="preset"><option value="7" selected>Custom team</option><optgroup label="KC West league presets"><option value="0">Pegasus · rank 6</option><option value="1">CTEC Orion · rank 7</option><option value="2">Shadowfax · rank 9</option><option value="3">Iron Pirates · rank 15</option></optgroup><optgroup label="Example scenarios"><option value="4">Finalist + Think</option><option value="5">Third + Inspire 2nd</option><option value="6">No playoffs + Inspire 1st</option></optgroup></select></label><div class="grid"><label>Final qualification rank<input id="rank" type="number" min="1" value="6"></label><label>Alliance lead / draft position<select id="draft"></select></label><label>Playoff result<select id="play"><option value="0">No points</option><option value="5">Fourth place (+5)</option><option value="10">Third place (+10)</option><option value="20">Finalist (+20)</option><option value="40">Winner (+40)</option></select></label><label>Team judged award<select id="award"></select><small><a href="https://ftc-resources.firstinspires.org/ftc/game/cm-html" target="_blank" rel="noopener noreferrer">Award requirements (Section 6.3)</a></small></label></div></section><section class="results" aria-label="Calculator results" aria-live="polite"><div class="hero"><div><div class="muted">Projected advancement points</div><div class="score" id="total">&nbsp;</div></div><div><strong id="gap"></strong></div></div><div class="bar" id="bar" aria-hidden="true"></div><div class="breakdown" id="parts"></div><p id="error" class="warning"></p><p class="muted">The planning target is a personal goal. Advancement depends on the event’s slots, eligibility, results and tiebreakers.</p></section></div><div id="track" class="hidden">
 <section class="results">
-  <div class="belt"><div><small id="eventMeta"></small><h2>Advancement standings</h2></div>
+  <div class="belt"><div><small id="eventMeta"></small><h2 id="trackerHeading">Advancement standings</h2></div>
     <div class="belt"><select id="events" aria-label="Tournament"></select><button id="newEvent">New event</button><button id="csv"><span class="wide">Export </span>CSV</button></div>
   </div>
   <div id="stages" class="belt">
     <button data-stage="Roster">Roster</button><button data-stage="Ranks">Qual<span class="wide">ification</span>s</button>
     <button data-stage="Selection">Alliances</button><button data-stage="Finishes">Playoffs</button><button data-stage="Awards">Awards</button>
   </div>
+  <button class="primary" id="next" hidden></button>
   <div id="editor"></div>
   <details id="legacy" hidden><summary>Previous tracker data</summary>Older points-only rows have no event or rank information. <button id="oldCSV">Export previous rows</button></details>
   <p id="feedback" class="warning" role="alert"></p>
@@ -400,6 +414,17 @@ function board() {
   const rows = standings(), n=rows.length, limit=slots();
   const last = rows[limit-1], tie = last?.pos && last.pos===rows[limit]?.pos;
   const done = n && rows.every(r=>r.complete);
+  $('track').classList.toggle('starting',!n);
+  $('trackerHeading').textContent=n?'Advancement standings':'Start a tournament';
+  const next=!event.ranked?['Ranks',event.teams.every(t=>t.rank)?'Review rankings':'Enter rankings']:
+    !event.selected?['Selection','Choose alliances']:
+    event.pairs.some(p=>p.captain>0&&!p.finish)?['Finishes','Record playoff finishes']:
+    !event.judged?['Awards','Record awards']:null;
+  $('next').hidden=!!stage || !n || !next;
+  if(next) {
+    $('next').textContent=next[1]+' →';
+    $('next').onclick=()=>document.querySelector('[data-stage="'+next[0]+'"]').click();
+  }
   $('eventMeta').textContent = n ? `${event.league || 'Manual'} · ${n} teams · ${event.pairs.length} alliances · ${limit} slots` : 'Tournament tracker';
   $('trackStatus').textContent = !n ? 'Create a tournament to start tracking.' :
     (done?'Final points':'Provisional standings') + ' · ' +
@@ -418,22 +443,40 @@ const teamOptions = (current, prize) => opt('','Pending',current) +
   event.teams.filter(t=>!prize || eligibleFor(t,prize)).map(t=>opt(t.id,label(t),current)).join('');
 function roster() {
   const lines = event.teams.map(t=>t.id+','+quote(t.name)).join('\n');
-  return `<div class="grid">
-    <label>Event name<input id="title" maxlength="80" value="${escape(event.name)}" placeholder="West · Jan 17"></label>
+  return `<div class="quick">
     <label>League<select id="region">${opt('','Manual',event.league)+leagues.map(([l])=>opt(l,l,event.league)).join('')}</select></label>
     <label>Slots<input type="number" min="0" max="64" id="places" value="${slots()}" ${event.league?'readonly':''}></label>
-    <label>Award check-ins<input id="checkins" type="number" min="4" max="64" placeholder="Roster size" value="${event.checkins??''}"></label></div>
-    <p>Paste 4–64 ranked teams, one per line. Use number and optional name, or copy the FTC Events team table including its Number and Name headers. Check attendance before saving.</p>
-    <textarea id="bulk" aria-label="Roster" rows="5" placeholder="31914, Pegasus&#10;23785, CTEC Orion">${escape(lines)}</textarea>
-    <div class="belt"><label>Import roster CSV<input type="file" id="file" accept=".csv,text/csv"></label>
-    <button id="apply" class="primary">Save roster</button></div>
-    <p class="muted">Use New event for a different tournament. Existing results follow team numbers. Edit eligibility and stars in Qualifications.</p>`;
+    <label class="full">Team numbers or FTC Events table
+    <textarea id="bulk" aria-label="Roster" rows="4" placeholder="31914 23785 6547 9808 …">${escape(lines)}</textarea></label></div>
+    <p class="muted">Paste 4–64 teams. Include the header when copying a roster or rankings table.</p>
+    ${event.teams.length?'':`<label>Order of teams<select id="rankMode">
+      <option value="">Roster only</option><option value="live">Current rankings</option><option value="final">Final rankings</option>
+    </select></label>`}
+    <details><summary>Name, CSV &amp; check-ins</summary>
+    <label>Event name<input id="title" maxlength="80" value="${escape(event.name)}" placeholder="Automatic if blank"></label>
+    <label>Import roster CSV<input type="file" id="file" accept=".csv,text/csv"></label>
+    <label>Award check-ins<input id="checkins" type="number" min="4" max="64" placeholder="Roster size" value="${event.checkins??''}"></label></details>
+    <button id="apply" class="primary">${event.teams.length?'Save roster':'Start tracking'}</button>`;
+}
+// Accept the visible desktop or mobile columns. Use the rank column even
+// when the source table has been sorted by a different statistic.
+const isRankingTable=text=>/^rank\s*\t\s*team\b/i.test(text.trim());
+function rankingRows(text) {
+  const rows=text.trim().split(/\r?\n/).slice(1).filter(line=>line.trim()).map(line=>{
+    const [rank,team]=line.trim().split('\t');
+    const match=team?.trim().match(/^(\d+)(?:\s+(.*))?$/);
+    ensure(match && /^\d+$/.test(rank),'Copy the Rank and Team columns with their header.');
+    return {rank:Number(rank),id:Number(match[1]),name:match[2]||''};
+  }).sort((a,b)=>a.rank-b.rank);
+  ensure(rows.length && rows.every((r,i)=>r.rank===i+1),'Include consecutive ranks starting at 1.');
+  return rows;
 }
 function ranks() {
-  return `<label>Paste team numbers in rank order to replace rankings (optional)
+  return `<label>Paste rankings with headers or team numbers in order
     <textarea rows="2" id="order" placeholder="31914 23785 …"></textarea></label>
     <button id="updateRanks">Apply order</button>
-    <p class="muted">Use published tournament ranks, including league meet results where applicable. Or enter individual ranks. Clear a rank before reassigning it. Exclude removes a team from advancement. ★ highlights your teams.</p>
+    <p class="muted">Replaces all ranks. Missing teams become pending.</p>
+    <p class="muted">Or edit below. Star your teams. Exclude skips a team when counting slots.</p>
     <div class="list">${event.teams.map(t=>`<div class="line team ${t.mine?'mine':''}">
       <span>${escape(label(t))}</span>
       <label>Rank<input data-team="${t.id}" data-field="rank" type="number" inputmode="numeric" value="${t.rank||''}"></label>
@@ -450,7 +493,7 @@ function alliances(finishes) {
     <div class="list">${event.pairs.map((p,i)=>finishes?
     `<div class="line pair"><span><b>A${i+1}</b> · ${[p.captain,p.partner].map(id=>(event.teams.find(t=>t.id===id)?.mine?'★':'')+(id===-1?'Vacant':id||'—')).join(' / ')}</span>
     <select aria-label="Alliance ${i+1} finish" data-pair="${i}" data-field="finish" ${p.captain<=0||!p.partner?'disabled':''}>
-    ${opt(0,'Pending',p.finish)+event.pairs.map((_,j)=>j>3 && j%2?"":opt(j+1,['Winner','Finalist','3rd','4th','5–6','5–6','7–8','7–8'][j]+' (+'+finishPoints[j+1]+')',p.finish)).join('')}</select></div>`:
+    ${opt(0,'Pending',p.finish)+event.pairs.map((_,j)=>j>3 && j%2?"":opt(j+1,['Winner','Finalist','3rd','4th','5–6','5–6','7–8','7–8'][j],p.finish)).join('')}</select></div>`:
     `<div class="line"><b>A${i+1}</b>${['captain','partner'].map(field=>`<label>${field==='captain'?'Captain':'Partner'}
     <select aria-label="Alliance ${i+1} ${field}" data-pair="${i}" data-field="${field}">${teamOptions(p[field])}</select></label>`).join('')}</div>`).join('')}</div>
     ${finishes?'':`<button id="selected">${event.selected?'Reopen selection':'Finalize selection'}</button>`}`;
@@ -458,8 +501,18 @@ function alliances(finishes) {
 function awardsEditor() {
   const n=event.checkins||event.teams.length;
   const prizes=awardNames.flatMap(name=>(name==='Judges’ Choice'?[1]:[1,2,3]).map(place=>name+' '+place)).filter(k=>awardAvailable(awardPoints(k),n));
-  return `<p>${n} check-ins · Record announced placements only. Confirm discretionary awards and team eligibility with officials. <a href="https://ftc-resources.firstinspires.org/ftc/game/cm-html" target="_blank" rel="noopener">Award requirements (§6.3)</a></p>
-    <p class="muted">One award per team. Clear with Pending. ${n<=10?'Choose only one of Connect, Reach, Sustain and one of Design, Innovate, Control.':''} * Discretionary</p>
+  const placeLabel=k=>k.replace(/ 1$/,' · 1st').replace(/ 2$/,' · 2nd').replace(/ 3$/,' · 3rd');
+  const latest=Object.keys(event.prizes).at(-1);
+  return `    <div class="quick">
+      <label class="full">Award and place<select id="announcement">
+        <option value="">Choose an award…</option>
+        ${prizes.filter(k=>!event.prizes[k]).map(k=>opt(k,placeLabel(k))).join('')}</select></label>
+      <label>Team number<input id="recipient" inputmode="numeric" placeholder="Team #"></label>
+      <button id="record" class="primary" ${prizes.every(k=>event.prizes[k])?'disabled':''}>Add</button>
+    </div>
+    <p class="muted" role="status">${latest?'Latest · '+escape(placeLabel(latest))+' → Team '+event.prizes[latest]:'Enter each award as announced.'}</p>
+    <details id="placements"><summary>View or correct awards (${Object.keys(event.prizes).length})</summary>
+    <p class="muted">${n} check-ins. One award per team. Clear with Pending. <a href="https://ftc-resources.firstinspires.org/ftc/game/cm-html" target="_blank" rel="noopener">Award requirements (§6.3)</a> ${n<=10?'Choose only one of Connect, Reach, Sustain and one of Design, Innovate, Control.':''} * Discretionary</p>
     <details><summary>Award exclusions · enter team numbers</summary>
     ${restrictions.map(([id,field,text])=>`<label>${text}<input id="${id}" value="${event.teams.filter(t=>t[field]).map(t=>t.id).join(' ')}"></label>`).join('')}</details>
     <div class="list">${prizes.map(k=>{
@@ -467,6 +520,7 @@ function awardsEditor() {
         (k.endsWith('3') || (k.endsWith('2') && n<=40 && k!=='Think 2')));
       return `<label class="line pair">${k}${optional?' *':''} (+${awardPoints(k)})<select data-prize="${k}">${teamOptions(event.prizes[k],k)}</select></label>`;
     }).join('')}</div>
+    </details>
     <button id="judged">${event.judged?'Reopen awards':'Finish awards · confirm remaining zeros'}</button>`;
 }
 function render() {
@@ -480,6 +534,18 @@ function render() {
   }
   $('editor').innerHTML=stage ? ({Roster:roster,Ranks:ranks,Selection:()=>alliances(false),Finishes:()=>alliances(true),Awards:awardsEditor})[stage]()+
     (event.teams.length?' <button id="closePanel">Show standings</button>':'') : '';
+  if ($('rankMode')) {
+    $('bulk').oninput=()=>{
+      const mode=$('rankMode');
+      if(isRankingTable($('bulk').value)) {
+        if(!mode.value) mode.value='live';
+        mode.dataset.detected='yes';
+      } else if(mode.dataset.detected) {
+        mode.value='';
+        delete mode.dataset.detected;
+      }
+    };
+  }
   if ($('region')) {
     let manual=event.slots;
     $('places').oninput=()=>{ manual=$('places').value; };
@@ -491,7 +557,13 @@ function render() {
       const file=$('file').files[0];
       const target=$('bulk');
       if (!file) return;
-      try { target.value=await file.text(); }
+      try {
+        target.value=await file.text();
+        if(target.isConnected && $('rankMode')) {
+          $('rankMode').value='';
+          target.dispatchEvent(new Event('input'));
+        }
+      }
       catch { $('feedback').textContent='Cannot read this file. Paste the roster instead.'; }
     };
   }
@@ -500,7 +572,10 @@ function render() {
 function ensure(ok,message) { if (!ok) throw Error(message); }
 function readRoster() {
   const seen=new Set();
-  const lines=$('bulk').value.trim().split(/\r?\n/).filter(s=>s.trim());
+  const raw=$('bulk').value.trim();
+  let lines=raw.split(/\r?\n/).filter(s=>s.trim());
+  if(isRankingTable(raw)) lines=rankingRows(raw).map(r=>r.id+','+quote(r.name));
+  else if(/^\d+(?:\s+\d+){3,}$/.test(raw)) lines=raw.split(/\s+/);
   if (/^Number\tName(?:\t|$)/i.test(lines[0])) {
     for(let i=1;i<lines.length;i++) {
       const [number,name]=lines[i].split('\t');
@@ -524,7 +599,13 @@ function readRoster() {
     return {...event.teams.find(t=>t.id===id),id,name};
   });
   ensure(allianceCount(teams.length),'Enter 4–64 teams.');
-  const name=$('title').value.trim();
+  let name=$('title').value.trim();
+  if(!name) {
+    const base=$('region').value||'Tournament';
+    let number=1;
+    do { name=base+' '+number++; }
+    while(book.events.some(e=>e.name.toLowerCase()===name.toLowerCase()));
+  }
   ensure(name && !book.events.some((e,i)=>i!==book.current && e.name.toLowerCase()===name.toLowerCase()),'Enter a unique tournament name.');
   ensure(int(num('places'),0,teams.length),'Slots must be between zero and roster size.');
   ensure(!$('checkins').validity.badInput,'Check award attendance.');
@@ -543,6 +624,10 @@ function readRoster() {
   checkGroups(event.prizes,checkins||teams.length);
   if((event.checkins||event.teams.length)!==(checkins||teams.length)) event.judged=false;
   if(changed) event.pairs=Array.from({length:allianceCount(teams.length)},()=>({captain:0,partner:0,finish:0}));
+  if($('rankMode')?.value) {
+    teams.forEach((t,i)=>t.rank=i+1);
+    event.ranked=$('rankMode').value==='final';
+  }
   Object.assign(event,{name,teams,checkins,league:$('region').value,slots:$('places').value});
   stage='';
 }
@@ -599,8 +684,18 @@ function change(input) {
 }
 function action(id) {
   if(id==='apply') readRoster();
+  if(id==='record') {
+    const prize=$('announcement').value;
+    const number=$('recipient').value.trim();
+    const team=event.teams.find(t=>t.id===Number(number));
+    ensure(prize,'Choose the award and place first.');
+    ensure(/^\d+$/.test(number) && team,'Enter a team number from this tournament.');
+    ensure(eligibleFor(team,prize),'Check award exclusions for this team.');
+    change({dataset:{prize},value:number});
+  }
   if(id==='updateRanks') {
-    const ids=idsFrom($('order').value);
+    const text=$('order').value;
+    const ids=idsFrom(isRankingTable(text)?rankingRows(text).map(r=>r.id).join(' '):text);
     ensure(ids.length,'Paste team numbers first.');
     event.teams.forEach(t=>t.rank=ids.indexOf(t.id)+1);
     event.ranked=false;
@@ -637,7 +732,7 @@ function edit(e) {
   const input=e.target;
   if(e.type==='click' && input.tagName!=='BUTTON') return;
   $('feedback').textContent='';
-  const expanded=document.querySelector('#editor details')?.open;
+  const expanded=[...document.querySelectorAll('#editor details')].map(d=>d.open);
   const scroll=$('editor').querySelector('.list')?.scrollTop;
   try {
     if(e.type==='click') action(input.id);
@@ -662,9 +757,15 @@ function edit(e) {
     }
   }
   render();
-  if(expanded && document.querySelector('#editor details')) document.querySelector('#editor details').open=true;
+  document.querySelectorAll('#editor details').forEach((d,i)=>d.open=!!expanded[i]);
   if(scroll && $('editor').querySelector('.list')) $('editor').querySelector('.list').scrollTop=scroll;
 }
+$('editor').onkeydown=e=>{
+  if(e.target.id==='recipient' && e.key==='Enter') {
+    e.preventDefault();
+    $('record').click();
+  }
+};
 $('editor').onchange=edit;
 $('editor').onclick=edit;
 $('stages').onclick=e=>{
