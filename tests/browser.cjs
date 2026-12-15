@@ -103,7 +103,7 @@ const server = http.createServer((req,res) => {
           el('league').dispatchEvent(new Event('change'));
           [Number(el('slots').value), el('slots').readOnly, el('target').value, el('configNote').textContent]`);
         assert.deepEqual(seen.slice(0, 3), [slots, true, '']);
-        assert.match(seen[3], new RegExp(slots + ' confirmed advancement slots'));
+        assert.match(seen[3], new RegExp(slots + ' advancement slots.*Verify with event staff'));
         if (league === 'KC West') assert.match(seen[3], /60 points.*58 points/);
         else assert.doesNotMatch(seen[3], /60 points|58 points/);
         total += seen[0];
@@ -237,7 +237,7 @@ const server = http.createServer((req,res) => {
       assert(csv.includes('"41001","Orbit","1","true","16","20","","","36","36","false","false"'));
     });
     await stage('Awards');
-    assert.equal(await evaluate("document.querySelectorAll('[data-prize]').length"),17);
+    assert.equal(await evaluate("document.querySelectorAll('[data-prize]').length"),18);
     await change('#blocked',String(ids[0]));
     assert(await evaluate(`!document.querySelector('[data-prize="Inspire 1"] option[value="41001"]')`));
     assert.equal(await evaluate(`document.querySelectorAll('[data-prize="Think 1"]').length`),1);
@@ -289,6 +289,7 @@ const server = http.createServer((req,res) => {
       assert(await evaluate("tab('ref');document.documentElement.scrollWidth===390&&el('history').rows.length===33"));
       const links=await evaluate("Array.from(new Set(Array.from(document.querySelectorAll('main a:not(footer a)'),a=>a.href)))");
       assert.deepEqual(links.sort(), [
+        'https://ftc-events.firstinspires.org/2025/USMOKSKCWLT1/advancementpoints',
         'https://ftc-events.firstinspires.org/2026/region/USMOKS/league/KCW',
         'https://ftc-resources.firstinspires.org/ftc/game',
         'https://ftc-resources.firstinspires.org/ftc/game/cm-html',
@@ -327,6 +328,117 @@ const server = http.createServer((req,res) => {
       await pair(0,'finish',1);
       expected[0].p[2]=expected[1].p[2]=40;
       await verify('restored playoff');
+    });
+    await check('touch navigation and starred team',async()=>{
+      const tap=async selector=>{
+        const point=await evaluate(`(()=>{
+          const target=document.querySelector(${JSON.stringify(selector)});
+          target.scrollIntoView({block:'center'});
+          const r=target.getBoundingClientRect();
+          return {x:r.left+r.width/2,y:r.top+r.height/2};
+        })()`);
+        await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+        await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        await wait(150);
+      };
+      await tap('[data-stage=Ranks]');
+      await tap('[data-team="41026"][data-field=mine]');
+      assert.equal(await evaluate("document.querySelectorAll('#rows .mine').length"),2);
+      await tap('#closePanel');
+      assert.equal(await evaluate("el('editor').childElementCount"),0);
+    });
+    await check('small-event award groups, exclusions and check-ins',async()=>{
+      await change('#events',1);
+      await stage('Selection');
+      await pair(0,'captain',41001);
+      await pair(0,'partner',-1);
+      await pair(1,'captain',41002);
+      await pair(1,'partner',41003);
+      await evaluate("click('selected')");
+      await stage('Finishes');
+      await pair(0,'finish',2);
+      assert.equal(await evaluate("el('rows').rows[0].cells[4].textContent"),'20');
+      await stage('Awards');
+      await prize('Connect 1',41001);
+      await prize('Reach 1',41002);
+      await feedback(/Only one/);
+      await prize('Design 1',41002);
+      await prize('Control 1',41003);
+      await feedback(/Only one/);
+      await prize('Judges’ Choice 1',41003);
+      await change('#absent','41003');
+      await feedback(/conflicting/);
+      await change('#absent','41004');
+      assert(!await evaluate("document.querySelector('[data-prize] option[value=\"41004\"]')!==null"));
+      await change('#absent','');
+      await change('#portfolio','41004');
+      const available=id=>evaluate(`Array.from(document.querySelectorAll('[data-prize]')).filter(s=>s.querySelector('option[value="${id}"]')).map(s=>s.dataset.prize)`);
+      for(const name of ['Think 1','Control 1','Inspire 1']) assert(!(await available(41004)).includes(name));
+      await stage('Roster');
+      await evaluate("set('checkins',3);click('apply')");
+      await feedback(/Check-ins/);
+      await evaluate("set('checkins',11);click('apply')");
+      await stage('Awards');
+      await change('#prior','41001');
+      assert(!(await available(41001)).includes('Inspire 1'));
+      assert((await available(41001)).includes('Inspire 2'));
+      await prize('Reach 1',41004);
+      await stage('Roster');
+      await evaluate("set('checkins',4);click('apply')");
+      await feedback(/Only one/);
+      await evaluate("set('checkins',41);click('apply')");
+      await stage('Awards');
+      assert.equal(await evaluate("document.querySelectorAll('[data-prize]').length"),25);
+      await viewport(320,720,true);
+      for(const name of ['Roster','Ranks','Selection','Finishes','Awards']){
+        await stage(name);
+        assert(await evaluate("document.documentElement.scrollWidth===320 && el('editor').scrollWidth<=el('editor').clientWidth"),name);
+      }
+    });
+    await check('DECODE KC West · 33 teams, all scores, positions and direct slots',async()=>{
+      await viewport(390,844,true);
+      const [columns,...data]=fs.readFileSync(path.join(__dirname,'kc-west.tsv'),'utf8').trim().split(/\r?\n/).map(line=>line.split('\t'));
+      const official=data.map(values=>Object.fromEntries(columns.map((name,i)=>[name,values[i]])));
+      assert.equal(official.length,33);
+      // Do not use published advancement order for any input.
+      const teams=official.slice().sort((a,b)=>a.number-b.number);
+      const table=['Number\tName\tCity\tState/Province\tCountry',...teams.map(t=>[t.number,t.name,'City','KS','USA'].join('\t'))].join('\n');
+      await evaluate(`click('newEvent');set('title','KC West · DECODE');change('#region','');set('places',3);set('bulk',${JSON.stringify(table)});click('apply')`);
+      await stage('Ranks');
+      const order=teams.slice().sort((a,b)=>a.rank-b.rank).map(t=>t.number);
+      await evaluate(`set('order','${order.join(' ')}');click('updateRanks');click('ranked')`);
+      await stage('Selection');
+      for(const t of teams) if(t.seed) await pair(t.seed-1,t.role,t.number);
+      await evaluate("click('selected')");
+      await stage('Finishes');
+      for(const t of teams) if(t.role==='captain') await pair(t.seed-1,'finish',t.finish);
+      await stage('Awards');
+      for(const t of teams) if(t.award) await prize(t.award,t.number);
+      await evaluate("click('judged')");
+      const stats=async lines=>{
+        await stage('Ranks');
+        await evaluate(`set('stats',${JSON.stringify(lines.join('\n'))});click('saveStats')`);
+      };
+      const positions=()=>evaluate("Array.from(el('rows').rows,r=>r.cells[0].textContent)");
+      assert.equal(new Set(await positions()).size,25);
+      // Match ties reach AUTO, high and second high in that order.
+      await stats(['5422,50,10,70,59','27589,50,10,70,60','30528,50,10,69,65']);
+      const group=()=>evaluate("Array.from(el('rows').rows,r=>r.cells[1].querySelector('b').textContent).slice(18,21)");
+      assert.deepEqual(await group(),['27589','5422','30528']);
+      await stats(['5422,50,11','27589,50,10,70,60','30528,50,10,69,65']);
+      assert.deepEqual(await group(),['5422','27589','30528']);
+      await stats(['5422,50,10','27589,50,10,70,60','30528,50,10,69,65']);
+      assert.deepEqual((await positions()).slice(18,21),['19','19','19']);
+      await stats(teams.map(t=>[t.number,t.match,t.auto].join(',')));
+      const actual=await evaluate(`Array.from(el('rows').rows,r=>{
+        const cells=Array.from(r.cells,c=>c.textContent);
+        return [cells[0],cells[1],...cells.slice(2),+cells[0]<=3?cells[0]:'-'];
+      })`);
+      assert.deepEqual(actual,official.map(t=>[t.position,t.number+' '+t.name,t.qual,t.selection,t.playoff,t.judging,t.total,t.total,'Eligible · Final',t.advanced]));
+      assert.deepEqual(await evaluate("Array.from(el('history').rows,r=>r.cells[1].textContent)"),official.map(t=>t.total));
+      assert.match(await evaluate("el('trackStatus').textContent"),/Current cutoff 78/);
+      assert.equal(await evaluate("document.querySelector('#rows .cut b').textContent"),'20181');
+      await screenshot('kc-west');
     });
     if(process.env.CAPTURES) {
       const result=await call('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/preview.html'});

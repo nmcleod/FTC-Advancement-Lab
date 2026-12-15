@@ -1,36 +1,70 @@
 # Validation results
 
-## v1.1.0 review candidate
+## v1.1.0 review candidate · December 15, 2026 UTC
 
-Local run on the cloud machine with Chromium 156, Node.js 24 and Python 3. The browser runner started an HTTP server and used a fresh profile. Both commands exited 0.
+**Recommendation — ready for review.** The standard single-division scoring and replay passed. Before release, reconfirm the regional announcement and try the paste, correction, reload and CSV flow on a physical phone. This candidate was tested locally. It has not been merged or deployed.
+
+### Official rule audit
+
+The [manual](https://ftc-resources.firstinspires.org/ftc/game/cm-html) resolved to BIOBUZZ TU13 and [FTC Events](https://ftc-events.firstinspires.org/) returned HTTP 200, both over verified HTTPS. Both hosts are on the cloud allowlist. No additional network change was needed for these sites. The [FIRST revision index](https://ftc-resources.firstinspires.org/ftc/game) lists the full manual as December 10, 2026, §§3, 4, 13 and 14 as V1, September 12, and §6 as TU06, October 22.
+
+| Source | Finding and implementation |
+| --- | --- |
+| [§4.1.1, Tables 4-1 and 4-3](https://ftc-resources.firstinspires.org/ftc/game/manual-04) | For N qualification participants and published rank R, use the ceiling of `9 + 7 × erf⁻¹((N − 2R + 2)/(1.07N)) / erf⁻¹(1/1.07)`. Verified the embedded equation and lookup. A 28-team event gives 16, 15, 14, 14 at the top and 6, 5, 5, 4 at the bottom. |
+| [§13.6.3 and §13.7](https://ftc-resources.firstinspires.org/ftc/game/manual-13), [§14](https://ftc-resources.firstinspires.org/ftc/game/manual-14) | Start with official ranks. A league tournament includes the top ten league meet matches plus tournament qualifications, with missing meet matches scored as zeros. Use qualification participants including playoff opt-outs, excluding award-only participants. Fields of 4–10, 11–20, 21–40 and 41–64 form 2, 4, 6 and 8 alliances. |
+| §§4.1.2–3, 13.7.1–2 | Lead and accepted partner each receive 21 minus final alliance position. Record promotions after an acceptance. No backup teams (T703). Vacant covers confirmed gaps, including a single-team alliance. A two-alliance field goes straight to finals. Winner, finalist, third and fourth receive 40, 20, 10 and 5 per team. Lower finishes earn zero. An incomplete selection stays pending until confirmed. |
+| [§6, A211, Table 6-1](https://ftc-resources.firstinspires.org/ftc/game/manual-06), §4.1.4 | Check-ins set award availability. Inspire pays 60/30/15, other scoring team awards 12/6/3. Maximum 136. Judges’ Choice is optional, first only. In BIOBUZZ [Athens awards](https://ftc-events.firstinspires.org/2026/USALATQ/awards), team 30403 received Judges’ Choice. Its [report](https://ftc-events.firstinspires.org/2026/USALATQ/advancementpoints) shows 12 judging and 10 qualification for 22. Individual, alliance, local and externally judged honors add no judging points. |
+| [§3](https://ftc-resources.firstinspires.org/ftc/game/manual-03), A203, A213–215, §6.3 | One judged team award including runner-up. An initial interview is required. Inspire, Think and Control require portfolios. Home region governs all Inspire placements except FIRST Championship and Premier Events. A prior QT/LT Inspire winner cannot win first again at another QT/LT, but can place second or third or win at the next level. Apply the prior-win exclusion only at entry events. Officials assess portfolio contents and other qualitative criteria. |
+| §4, I101, §14 | Exclude teams already advanced, outside their assigned region, beyond their first three chronological QT/LT events combined or otherwise ineligible. One league and one league tournament per season. Registration, reassignment, event history and eligibility are manual. A declined invitation or playoff opt-out alone does not remove advancement eligibility. |
+| Table 4-2 | Descending total, judged points, playoff points, selection points, qualification points, average match excluding fouls, average AUTO, highest and second highest match excluding fouls. Use official statistics only for complete tied scores. A missing required statistic leaves the subgroup tied. Only event software makes a final random selection. Shared positions never use team number to break ties. |
+
+**Award menu by actual check-ins** — Think, Connect, Reach, Sustain, Design, Innovate and Control are the seven standard non-Inspire categories. Judges’ Choice is optional throughout.
+
+| Check-ins | Inspire | Other placements |
+| --- | --- | --- |
+| 4–10 | First | Think first, one of Connect/Reach/Sustain and one of Design/Innovate/Control, first only |
+| 11–20 | First and second | All seven firsts |
+| 21–40 | First through third | All seven firsts, Think second and discretionary seconds for the other six |
+| 41–64 | First through third | All seven firsts and seconds, discretionary thirds |
+
+**Allocations** — §4.2 assigns regional decisions to the Program Delivery Partner and calls for public minimums by alliance selection. The [Missouri/Kansas championship feed](https://ftc-events.firstinspires.org/2026/USMOKSCMP/advancement) showed “Advancement not yet finalized” eight times. The eight individual event pages linked there supplied no allocation counts. The prior release recorded the partner announcement. The presets still sum to 48, but this audit could not independently authenticate the split. Confirm locally or use Manual. A planning target never determines advancement.
+
+### Historical replay · January 17, 2026
+
+[KC West event and roster](https://ftc-events.firstinspires.org/2025/USMOKSKCWLT1) · [Rankings](https://ftc-events.firstinspires.org/2025/USMOKSKCWLT1/rankings) · [Playoffs and draft](https://ftc-events.firstinspires.org/2025/USMOKSKCWLT1/playoffs) · [Awards](https://ftc-events.firstinspires.org/2025/USMOKSKCWLT1/awards) · [Advancement report](https://ftc-events.firstinspires.org/2025/USMOKSKCWLT1/advancementpoints)
+
+The [33-row comparison fixture](tests/kc-west.tsv) records the inputs and published expectations by team. The browser enters teams in number order, imports ranks independently of advancement order, assigns captains, partners, finishes and awards, finalizes zeros and adds the published Match Points and Auto Points. It compares every rendered row with the official report. A separate [Python calculation](tests/replay.py) derives qualification points independently, sums each team's inputs and counts teams ahead. Neither algorithm uses official advancement rank to sort.
+
+- **Season** — January 2026 was DECODE. The [archived manual](https://ftc-resources.firstinspires.org/ftc/archive/2026/game/cm-html) is the later TU32, April 16, 2026. The [archive](https://ftc-resources.firstinspires.org/ftc/archive/2026/game) dates TU19 to January 16. We used the actual event report as the scoring authority. The archived Tables 4-1 and 4-2 agree on these point values and tie order. DECODE qualification sorting included BASE where BIOBUZZ uses TIPS. We used published league tournament ranks, without reconstructing game rankings from raw matches.
+- **Eligibility** — All 33 linked 2025 team profiles showed Missouri/Kansas and KC West. KC West was each team's first listed non-meet tournament. No earlier advancement was evident. We assumed all 33 eligible. FIRST does not expose a separate eligibility certification here. The report lists three direct championship advances. Later Super Qualifier participation is outside this comparison.
+- **Playoffs** — A4 and A5 lost M5 and M6 for shared fifth, A3 lost M8 for fourth, A6 lost M9 for third, A2 beat A1 in M10. All 12 selections and 18 scoring award recipients were entered. Alliance awards, leadership nominations and volunteer recognition were excluded from judging.
+- **Discrepancies corrected** — The original menu omitted Judges’ Choice, costing 19996 twelve points (10 instead of 22, official rank 13). Without match statistics, positions 19–21, 22–24, 25–26, 27–29 and 30–31 remain shared. Published match averages separate all five groups. At 17 total, 23957 outranks 30526 on judging, 12 to 6.
+- **Result** — 132/132 category scores, 33/33 totals, 33/33 positions and 33/33 direct advancement outcomes matched. No residual numerical differences. Teams 6547, 10173 and 20181 scored 96, 86 and 78. Sixth was 23414 at 58. Six slots and a 60-point planning target apply to the current preset only.
+
+### Regression and phone review
+
+Chromium 156, Node 24.22.3 and Python 3, served locally in a fresh profile. The command sandbox prevented Chromium startup. The suite ran successfully outside it using the installed browser.
 
 ```sh
 python3 tests/qualification.py
-mkdir -p /workspace/review
-CAPTURES=/workspace/review CHROME_PATH=/usr/bin/chromium node tests/browser.cjs
+python3 tests/replay.py
+mkdir -p /tmp/ftc-review
+CAPTURES=/tmp/ftc-review CHROME_PATH=/usr/bin/chromium node tests/browser.cjs
 ```
 
-| Check | Observed result |
+| Check | Result |
 | --- | --- |
-| Qualification scoring | All 2,079 table entries for fields 2–64 matched the independent Python normal-quantile calculation with alpha 1.07 and ceiling. The UI supports 4–64. |
-| Calculator and benchmarks | Default 16, maximum 136, bracket and award boundaries, rank and target validation, sample scenarios, eight allocations totaling 48, settings reload, manual slots and reference URLs passed. |
-| Tournament | 24 snapshots × 26 teams = 624 row comparisons. Checked the displayed order, position, category values, earned and recorded totals, eligibility and completion against a separate fixture. |
-| Conflicts and corrections | Rejected duplicate numbers, ranks, alliance membership, excess finishes, replacement of occupied award placements and multiple awards for one team. Checked incomplete finalization, clearing results, exclusion from Inspire choices and revised standings. |
-| Data | Uploaded a CSV with quotes, verified exported blanks and formula escaping, created a second event sharing a team number, switched back and reloaded. |
-| Display | Chromium at 1280 × 800 and emulated 390 × 844. Checked all three tabs and mobile editor widths, corrected an award and reopened a playoff on mobile. Captured desktop and phone standings. Preview loaded over local HTTP with 26 rows and a tied cutoff. Managed Chromium blocked direct file navigation. |
+| Scoring and planning | 2,079/2,079 independent qualification cases (2–64, UI 4–64). Default 16, maximum 136, all bracket and award boundaries, scenario preset, invalid rank and target, eight allocations and saved settings passed. |
+| Synthetic tournament | 24 stages × 26 teams = 624 row comparisons passed. Six alliances, six slots. Excluded 41001 retains points. Team 41002 earns 15 + 20 + 40 = 75 and 41009 earns 11 + 60 = 71. Teams 41007 and 41008 share sixth at 12 + 18 + 10 = 40. Design first moves 41008 to 52. An earlier 35-point tie stays open with a missing finish. |
+| Entry and corrections | CSV upload and quoted names, table paste with simulated location columns, partial ranks, duplicate checks, late selections, vacancy, progressive finishes, award exclusions, small-event limits, check-in changes, conflicting edits, award correction and reopened playoffs passed. Tested missing and equal match statistics through second highest. |
+| Storage and output | Two tournaments sharing a number survived switching and reload. Stars, exclusions, pending blanks, confirmed zeros and CSV formula protection passed. The generated simulation loaded with 26 teams and a tied cutoff. |
+| Display | 1280×800 desktop, 390×844 phone emulation, 320×720 editor widths. Chromium touch events opened Qualifications, starred a team and closed the panel. All three screens fit at 390px. [Desktop](tests/screenshots/standings.png) · [Mobile](tests/screenshots/mobile.png) · [Cutoff](tests/screenshots/cutoff.png) · [Replay](tests/screenshots/kc-west.png) |
 
-### Simulation and expected results
+The tracker is practical for a designated student with a prepared roster. Number-order paste is faster than editing dozens of ranks. Use the same device and origin, finalize each phase after announcements and export regularly. On-screen keyboards, clipboard formats, mobile file saving and browser storage eviction still need a handset check.
 
-The fixture uses synthetic teams 41001–41026, six KC West slots and six alliances. Expected qualification points are fixed independently of the app at runtime. The test assigns explicit selection and finish values, sums available categories separately, and counts opponents ahead of each team to calculate positions. It exercises a partial ranking, reverse order, corrected final order, incomplete and complete selections, each elimination, individual award announcements and finalization.
+**Roster access** — A GET of the KC West event page with `Origin: https://nmcleod.github.io` returned 200 without an Access-Control-Allow-Origin header. Browser scripts cannot read that response cross-origin. The [official API](https://ftc-events.firstinspires.org/services/API) requires a username and token. The application makes no network requests for data. Paste the tab-separated Number/Name table with headers or use a local CSV. Verify registrations against actual participants.
 
-Team 41001 is excluded. Its partner 41002 earns 15 + 20 + 40 + 0 = 75. Team 41009 earns 11 + 0 + 0 + 60 = 71. Teams 41007 and 41008 both record 12 + 18 + 10 + 0 = 40 and share sixth with one slot remaining. Assigning Design first to 41008 breaks the tie. An earlier 35-point playoff tie stays unresolved while one finish is unknown.
-
-### Outstanding release checks
-
-- The cloud network returned HTTP 403 for the [official manual](https://ftc-resources.firstinspires.org/ftc/game/cm-html) and [FTC Events](https://ftc-events.firstinspires.org/). The prior release recorded a TU13 review. This run checked inherited scoring assumptions and did not independently verify the current manual. Recheck Sections 4, 6 and 13, especially award names, attendance thresholds, discretionary placements, Inspire restrictions, eligibility, alliance handling and remaining tiebreakers before release. Officials must confirm team-specific eligibility.
-- No official historical event replay was possible. The January 17, 2026 KC West benchmark contains 33 totals without individual inputs or an official result file. The regression checks its row count and sixth-place value only. Obtain official rankings, alliances, finishes, awards, exclusions and advancement order for one event and compare each team before publication.
-- Direct event roster retrieval could not be confirmed. A static page cannot safely bundle an API credential and would require a browser-readable endpoint with cross-origin access. This version accepts copied team numbers and names or a local two-column CSV. It makes no event-data requests.
-- No physical handset or public deployment was tested for this candidate. Earlier public results below apply only to earlier releases.
+**Scope** — One ranked field and one destination per event. No dual-division §13.8 calculations, award-only rows, automatic eligibility checks, live sync or random tie resolution. The calculator uses field size as a check-in proxy. The tracker accepts a larger check-in count. Rounded match averages can conceal differences. A CSV is a standings report, not a backup.
 
 ## Earlier releases
 

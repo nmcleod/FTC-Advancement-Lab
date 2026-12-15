@@ -5,7 +5,10 @@
 - Replaced manual advancement-point rows with named tournament rosters, CSV import, provisional and final qualification rankings, alliance selection, progressive playoff finishes and named judged awards.
 - Added live positions, confirmed earnings, pending scores, starred teams, eligibility controls and cutoff ties. Phone layouts show the category breakdown without sideways scrolling.
 - Separated saved tournaments from calculator settings. Preserved legacy rows for export and added CSV standings with rank and completion status.
-- Added a 26-team tournament simulation, independent qualification checks and optional review captures. Official rule verification and a historical replay remain open before publication.
+- Added a 26-team tournament simulation, independent qualification checks and optional review captures. Audited BIOBUZZ TU13 and replayed all 33 teams from the January 2026 KC West DECODE tournament against published results.
+- Added optional Judges’ Choice (+12), small-event award group limits, discretionary labels and distinct judging exclusions. Added explicit vacancies for incomplete alliances.
+- Added optional Table 4-2 match statistics, kept unresolved groups tied and expanded CSV reporting. Clarified that allocation presets require local confirmation.
+- Added FTC Events table paste, larger phone controls, touch tests and an independent historical scoring check. Preserved the offline single-file app.
 
 ## 1.0.2 · December 14, 2026
 
