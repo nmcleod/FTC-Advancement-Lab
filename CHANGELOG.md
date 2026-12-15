@@ -1,5 +1,12 @@
 # Version history
 
+## 1.1.0 · Review candidate
+
+- Replaced manual advancement-point rows with named tournament rosters, CSV import, provisional and final qualification rankings, alliance selection, progressive playoff finishes and named judged awards.
+- Added live positions, confirmed earnings, pending scores, starred teams, eligibility controls and cutoff ties. Phone layouts show the category breakdown without sideways scrolling.
+- Separated saved tournaments from calculator settings. Preserved legacy rows for export and added CSV standings with rank and completion status.
+- Added a 26-team tournament simulation, independent qualification checks and optional review captures. Official rule verification and a historical replay remain open before publication.
+
 ## 1.0.2 · December 14, 2026
 
 - Added the eight confirmed 2026–27 BIOBUZZ Missouri/Kansas League Tournament allocations, totaling 48 championship slots.

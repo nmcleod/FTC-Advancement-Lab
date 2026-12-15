@@ -1,13 +1,36 @@
 # FTC Advancement Lab
 
-A free, standalone calculator and tournament tracker for the 2026–27 FIRST Tech Challenge BIOBUZZ season. Open [FTC Advancement Lab](https://nmcleod.github.io/FTC-Advancement-Lab/) or open `index.html` in a modern browser. Use a local static server for consistent browser-storage behavior during development.
+A standalone planning calculator and tournament tracker for the 2026–27 FIRST Tech Challenge BIOBUZZ season. Developed by Neil McLeod for the USD 232 Robotics program and shared with the FTC community.
 
-- **Planning calculator** — Choose a 2026–27 Missouri/Kansas league preset for its confirmed slot allocation, or use manual event settings. Enter your single-division event’s qualification field size, final rank, alliance selection position, playoff finish and eligible award. The points total is hypothetical. The planning target is a personal goal.
-- **Tournament tracker** — Enter confirmed results, using zero for a confirmed zero and a blank for an unknown result. Enter each ranked team once and flag anyone ineligible to advance. Enter the published number of slots. Sort the leaderboard or export CSV. The tracker estimates a cutoff from the entered field and flags unresolved cutoff ties.
-- **Points & benchmarks** — Read the official scoring and award links and compare with the separately labeled historical KC West snapshot. Named KC West scenarios and sample team rows are optional.
+**v1.1.0 is a review candidate.** The [public site](https://nmcleod.github.io/FTC-Advancement-Lab/) can still be running an earlier release. See [validation and outstanding official checks](VALIDATION.md) and [version history](CHANGELOG.md).
 
-The app uses HTML, CSS and JavaScript with no build step, dependencies, accounts, backend or database. Tracker data and event settings are stored in the current browser for this site. Export CSV to keep a copy. Clearing browser data or switching browser profiles or origins can make prior entries unavailable.
+Open `index.html` in a modern browser or run `python3 -m http.server 3000 --bind 127.0.0.1` from this directory and visit `http://127.0.0.1:3000/#track`. Use the same origin and browser profile throughout the event. There is no build, account, API, backend or database.
 
-The calculator supports standard single-division brackets with 4–64 qualification-ranked teams. It uses the qualification field size to estimate which award placements are available. Confirm actual check-ins, discretionary awards and special rules in the manual. Tracker standings use the point-based tiebreakers, and official results govern remaining ties, eligibility, allocation and advancement. See [validation results](VALIDATION.md) and [version history](CHANGELOG.md).
+## Track a tournament
 
-GitHub Pages publishes the root of `main`. The app entry point is `index.html`.
+1. **Roster** — Choose New event for each tournament. Give it a distinct name, select a Missouri/Kansas league or enter manual slots, and paste or import 4–64 qualification-ranked teams. The initial settings come from the calculator. A saved tournament keeps its own settings. Use one team per line, with an optional name. A CSV header is optional. Quote names containing commas and double any embedded quotes.
+
+   ```csv
+   Team Number,Name
+   41001,Orbit
+   41002,"Blue Shift, Robotics"
+   41003,Catalyst
+   41004,Vector
+   ```
+
+2. **Qualifications** — Star your teams and flag advancement exclusions based on official information. Enter individual ranks or paste a list of team numbers from first to last. Applying a list replaces the entire ranking, so omitted teams become pending. Finalize when all ranks are known. Editing ranks reopens them.
+3. **Alliances** — Record the captain and accepted partner for each numbered alliance. Finalizing confirms zero selection and playoff points for unselected teams. Clear a finish before correcting its members.
+4. **Playoffs** — Record each finishing position when known. Both teams receive the points. Lower eliminations share the 5–6 and 7–8 groups when available. Select Pending to clear a result.
+5. **Awards** — Enter actual check-ins in Roster if different from ranked attendance. Record only announced scoring awards. Check the manual for discretionary placements and team eligibility. Enter Inspire exclusions separately. Clear a placement before replacing its recipient. Finish awards only after announcements end to confirm zeros. Corrections reopen awards.
+
+**Read the board.** Earned sums confirmed points. Total also counts provisional qualification points marked ~. A dash means pending and 0 means confirmed zero. Positions use available totals and can change. Excluded teams retain their points outside the slot count. The line marks the current cutoff. A highlighted tie across it requires an official decision. Final describes recorded points only. Official results govern advancement.
+
+**Keep a copy.** Data stays in local storage for this origin. Export CSV before clearing browser data or switching devices. Exports are standings reports, not backups for reimport. Older points-only entries remain separately exportable. Changing roster numbers requires confirmation to clear results. Correct names without changing numbers to retain scores.
+
+## Planning and references
+
+The Planning Calculator models a hypothetical single-division result. The target is a personal goal. Points & Benchmarks includes official resources, the eight league allocations and the historical KC West snapshot. The tracker does not resolve match-stat tiebreakers, award-only participants, special formats or eligibility exceptions.
+
+## Development
+
+Run `python3 tests/qualification.py` and `CHROME_PATH=/usr/bin/chromium node tests/browser.cjs` from the repository root with Python 3.8+, Node 22+ and Chrome or Chromium. Set CHROME_PATH to your browser executable. The runner uses a temporary profile and starts a local server. Set CAPTURES to an existing output directory to generate screenshots and a standalone simulated preview. GitHub Pages serves the root of main. Keep this candidate off main until review is complete.
