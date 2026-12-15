@@ -1,6 +1,6 @@
 # Version history
 
-## 1.1.0 · Review candidate
+## 1.1.0 · December 15, 2026
 
 - Replaced manual advancement-point rows with named tournament rosters, CSV import, provisional and final qualification rankings, alliance selection, progressive playoff finishes and named judged awards.
 - Added live positions, confirmed earnings, pending scores, starred teams, eligibility controls and cutoff ties. Phone layouts show the category breakdown without sideways scrolling.

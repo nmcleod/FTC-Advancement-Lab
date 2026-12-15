@@ -1,8 +1,8 @@
 # Validation results
 
-## v1.1.0 review candidate · December 15, 2026 UTC
+## v1.1.0 · December 15, 2026 UTC
 
-**Recommendation — ready for review.** The standard single-division scoring and replay passed. Before release, reconfirm the regional announcement and try the paste, correction, reload and CSV flow on a physical phone. This candidate was tested locally. It has not been merged or deployed.
+The standard single-division scoring and replay passed. For tournament use, reconfirm the regional announcement and try the paste, correction, reload and CSV flow on a physical phone. These checks ran locally against the approved application at `0414ea0`.
 
 ### Official rule audit
 

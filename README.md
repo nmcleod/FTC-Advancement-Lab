@@ -2,7 +2,7 @@
 
 A standalone planning calculator and tournament tracker for the 2026–27 FIRST Tech Challenge BIOBUZZ season. Developed by Neil McLeod for the USD 232 Robotics program and shared with the FTC community.
 
-**v1.1.0 is a review candidate.** The [public site](https://nmcleod.github.io/FTC-Advancement-Lab/) can still be running an earlier release. See [rule audit, event replay and limitations](VALIDATION.md) and [version history](CHANGELOG.md).
+**v1.1.0** · [Open FTC Advancement Lab](https://nmcleod.github.io/FTC-Advancement-Lab/) See [rule audit, event replay and limitations](VALIDATION.md) and [version history](CHANGELOG.md).
 
 Open `index.html` in a modern browser or run `python3 -m http.server 3000 --bind 127.0.0.1` from this directory and visit `http://127.0.0.1:3000/#track`. Use the same origin and browser profile throughout the event. There is no build, account, API, backend or database.
 
@@ -34,4 +34,4 @@ The Planning Calculator models a hypothetical single-division result. The target
 
 ## Development
 
-Run `python3 tests/qualification.py`, `python3 tests/replay.py` and `CHROME_PATH=/usr/bin/chromium node tests/browser.cjs` from the repository root with Python 3.8+, Node 22+ and Chrome or Chromium. Set CHROME_PATH to your browser executable. The runner uses a temporary profile and starts a local server. Set CAPTURES to an existing output directory to generate screenshots and a standalone simulated preview. GitHub Pages serves the root of main. Keep this candidate off main until review is complete.
+Run `python3 tests/qualification.py`, `python3 tests/replay.py` and `CHROME_PATH=/usr/bin/chromium node tests/browser.cjs` from the repository root with Python 3.8+, Node 22+ and Chrome or Chromium. Set CHROME_PATH to your browser executable. The runner uses a temporary profile and starts a local server. Set CAPTURES to an existing output directory to generate screenshots and a standalone simulated preview. GitHub Pages serves the root of main.
